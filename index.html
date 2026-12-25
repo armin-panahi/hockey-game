@@ -36,6 +36,7 @@
                 <canvas id="c"></canvas>
 
                 <div id="hud-buttons">
+                    <button id="phone-stop" type="button" hidden></button>
                     <button id="mute-btn" class="hud-btn" type="button" aria-label="Toggle sound">
                         <i class="fa-solid fa-volume-xmark"></i>
                     </button>
@@ -89,7 +90,7 @@
 
                             <!-- Step 2b: 2 player info -->
                             <div id="pvp-info" class="menu-step">
-                                <div class="menu-title">2 PLAYER — SAME DEVICE</div>
+                                <div class="menu-title">2 PLAYERS</div>
                                 <div class="pvp-controls">
                                     <div class="pvp-side" style="color:#00d4ff">
                                         <div class="pvp-side-name">PLAYER 1</div>
@@ -98,6 +99,7 @@
                                     <div class="pvp-side" style="color:#ff2d55">
                                         <div class="pvp-side-name">PLAYER 2</div>
                                         <div class="pvp-side-keys">Arrow keys · Touch right</div>
+                                        <button id="phone-pair" type="button">PAIR PHONE</button>
                                     </div>
                                 </div>
                                 <button class="menu-btn menu-btn-wide" id="btn-pvp-start" type="button">
@@ -160,6 +162,18 @@
         </div>
     </div>
 
+    <dialog id="phone-panel" aria-label="Player 2 phone">
+        <strong>PLAYER 2 · PHONE</strong>
+        <p>controller.plus provides pairing and runs its current code in this page.
+            Its phone site can send usage counts under a random ID unless Global Privacy Control or Do Not Track is on.</p>
+        <p id="phone-status" role="status"></p>
+        <img id="phone-qr" alt="Scan to join as Player 2" hidden>
+        <strong id="phone-code"></strong>
+        <button id="phone-connect" class="menu-btn" type="button">CONNECT P2</button>
+        <button id="phone-cancel" class="menu-back" type="button">CANCEL / END SESSION</button>
+    </dialog>
+
+    <script src="./src/js/phone.js"></script>
     <script src="./src/js/script.js"></script>
 </body>
 

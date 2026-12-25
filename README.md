@@ -65,6 +65,12 @@ No build step, no frameworks, no installs. Open `index.html` and play.
 3. First player to **7 goals** wins the match.
 4. Watch for the slow-motion **GAME POINT** moment when the match is on the line!
 
+### Optional phone for Player 2
+
+Choose **2 PLAYERS → PAIR PHONE → CONNECT P2**. Keep the invite private. Scan and tap **Join in your browser**, or use **ENTER CODE** on controller.plus if a code appears. Watch the shared table. Push the stick farther for faster shots. Tap **End phone** to disconnect. Arrow keys and right-side touch still work.
+
+Connect or Retry runs the current, unpinned controller.plus SDK with access to this page. Online pairing shares the player name and input with the service. Its phone page can send usage counts under a random ID. If pairing from disk fails, try localhost as described below or HTTPS.
+
 ### Controls Reference
 
 | Player | Mouse / Touch | Keyboard |
@@ -99,6 +105,7 @@ No build tools, no package manager, and no external game framework — everythin
 │   ├── css/
 │   │   └── style.css   # All styling, layout, responsive breakpoints
 │   └── js/
+│       ├── phone.js    # Optional Player 2 phone controls
 │       └── script.js   # Game loop, physics, AI, input, rendering, audio
 └── README.md
 ```
