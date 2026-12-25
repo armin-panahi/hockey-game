@@ -423,6 +423,38 @@ canvas {
     color: rgba(255, 255, 255, 0.55);
 }
 
+/* Phone pairing stays outside the scaled rink so the QR remains scannable. */
+#phone-pair, #phone-stop {
+    background: var(--panel);
+    border: 1px solid var(--red);
+    border-radius: 8px;
+    color: #ff8098;
+    font: bold 12px "Rajdhani", sans-serif;
+    padding: 7px 12px;
+    max-width: 260px;
+    overflow-wrap: anywhere;
+}
+
+#phone-pair { margin-top: 8px; max-width: 190px; }
+#phone-panel {
+    margin: auto;
+    background: var(--panel);
+    border: 1px solid var(--red);
+    border-radius: 16px;
+    color: #fff;
+    cursor: default;
+    text-align: center;
+    width: min(92vw, 400px);
+    padding: 20px;
+}
+
+#phone-panel::backdrop { background: #04060ae6; }
+#phone-panel p { margin: 12px auto; font: 16px/1.3 "Rajdhani", sans-serif; }
+#phone-panel strong { display: block; color: #ff8098; }
+#phone-panel button { margin: 16px auto 0; color: white; }
+#phone-panel:not([open]), #phone-connect[hidden] { display: none; }
+#phone-qr { width: min(100%, 280px); aspect-ratio: 1; padding: 16px; background: white; }
+
 /* ────── Pause ────── */
 .pause-icon {
     font-size: 40px;

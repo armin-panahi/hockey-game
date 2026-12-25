@@ -217,6 +217,7 @@ let paused = false;
 function setPaused(v) {
     if (state !== "play" && state !== "goal") return;
     paused = v;
+    phone.sync();
     pauseScreenEl.classList.toggle("on", paused);
     pauseBtn.innerHTML = paused
         ? '<i class="fa-solid fa-play"></i>'
@@ -441,6 +442,7 @@ let mouseVX = 0,
     mouseVY = 0;
 
 // ── Input: Player 2 (right / red) — arrow keys, touch-right (pvp only) ──
+const phone = setupPhone();
 let raw2X = W - TABLE_X - 120,
     raw2Y = H / 2;
 let prevRaw2X = W - TABLE_X - 120,
@@ -521,6 +523,7 @@ const PREVENT_KEYS = new Set([
     "KeyD"
 ]);
 document.addEventListener("keydown", (e) => {
+    if (document.getElementById("phone-panel").open) return;
     keyState[e.code] = true;
     if (PREVENT_KEYS.has(e.code)) e.preventDefault();
     if (e.code === "Space" && state === "over") startGame();
@@ -538,15 +541,16 @@ const ARROW_KEYS = {
     right: "ArrowRight"
 };
 
-function applyKeyboardMovement(m, keys, speed, minX, maxX, minY, maxY, ts) {
+function applyMalletMovement(m, keys, speed, minX, maxX, minY, maxY, ts, stick) {
     let dx = 0,
         dy = 0;
     if (keyState[keys.up]) dy -= 1;
     if (keyState[keys.down]) dy += 1;
     if (keyState[keys.left]) dx -= 1;
     if (keyState[keys.right]) dx += 1;
-    if (dx === 0 && dy === 0) return false;
-    const len = Math.hypot(dx, dy) || 1;
+    if (!dx && !dy && stick) [dx, dy] = stick;
+    if (!dx && !dy) return false;
+    const len = Math.max(1, Math.hypot(dx, dy));
     const stepX = (dx / len) * speed * ts;
     const stepY = (dy / len) * speed * ts;
     const prevX = m.x,
@@ -560,6 +564,7 @@ function applyKeyboardMovement(m, keys, speed, minX, maxX, minY, maxY, ts) {
 
 // ── Menu / navigation flow ──
 function showMenuStep(step) {
+    if (step !== pvpInfoEl) phone.end();
     [modeSelectEl, difficultySelectEl, pvpInfoEl].forEach((el) =>
         el.classList.remove("on")
     );
@@ -612,6 +617,7 @@ function beginMatch(m) {
 }
 
 function goToMainMenu() {
+    clearTimeout(goalTimer);
     state = "menu";
     paused = false;
     pauseScreenEl.classList.remove("on");
@@ -649,6 +655,7 @@ function startGame() {
     pauseBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
     resetRound("p");
     state = "play";
+    phone.sync();
     startScreenEl.classList.remove("on");
     gameoverEl.classList.remove("on", "lose-state");
     particles.length = 0;
@@ -690,6 +697,7 @@ function resetRound(server) {
     }
 }
 
+let goalTimer;
 function goalScored(who) {
     if (state !== "play") return;
     state = "goal";
@@ -735,9 +743,12 @@ function goalScored(who) {
         sloMoLabelTimer = 80 + 90;
     }
 
-    setTimeout(() => {
+    goalTimer = setTimeout(() => {
         if (score.p >= MAX_SCORE || score.cpu >= MAX_SCORE) {
             state = "over";
+            paused = false;
+            pauseScreenEl.classList.remove("on");
+            phone.sync();
             const pWon = score.p >= MAX_SCORE;
 
             if (mode === "cpu") {
@@ -992,7 +1003,7 @@ function updatePlayer(ts = 1) {
         bMinY = TABLE_Y + MALLET_R + 2,
         bMaxY = TABLE_Y + TABLE_H - MALLET_R - 2;
 
-    const movedByKeyboard = applyKeyboardMovement(
+    const movedByKeyboard = applyMalletMovement(
         player,
         WASD_KEYS,
         KEY_SPEED,
@@ -1046,7 +1057,7 @@ function updateRightMallet(ts = 1) {
         bMinY = TABLE_Y + cpu.r + 2,
         bMaxY = TABLE_Y + TABLE_H - cpu.r - 2;
 
-    const movedByKeyboard = applyKeyboardMovement(
+    const moved = applyMalletMovement(
         cpu,
         ARROW_KEYS,
         KEY_SPEED,
@@ -1054,16 +1065,17 @@ function updateRightMallet(ts = 1) {
         bMaxX,
         bMinY,
         bMaxY,
-        ts
+        ts,
+        phone.stick
     );
 
-    if (movedByKeyboard) {
+    if (moved) {
         raw2X = cpu.x;
         raw2Y = cpu.y;
         prevRaw2X = raw2X;
         prevRaw2Y = raw2Y;
-        mouseV2X = cpu.pvx;
-        mouseV2Y = cpu.pvy;
+        mouseV2X = phone.stick ? 0 : cpu.pvx;
+        mouseV2Y = phone.stick ? 0 : cpu.pvy;
         return;
     }
 
